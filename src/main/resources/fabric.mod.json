@@ -6,6 +6,7 @@
 	"description": "figures out the world seed from structures you walk past",
 	"authors": ["mason arcieri"],
 	"license": "MIT",
+	"icon": "assets/seedmath/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": ["dev.intrapersonal.seedmath.SeedMath"]
