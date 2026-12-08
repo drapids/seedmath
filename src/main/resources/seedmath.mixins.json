@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.intrapersonal.seedmath.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BiomeManagerAccessor",
+		"DebugScreenEntriesInvoker",
+		"DebugScreenEntryListMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

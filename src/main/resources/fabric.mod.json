@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "seedmath",
+	"version": "${version}",
+	"name": "seedmath",
+	"description": "figures out the world seed from structures you walk past",
+	"authors": ["mason arcieri"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.intrapersonal.seedmath.SeedMath"]
+	},
+	"mixins": ["seedmath.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
