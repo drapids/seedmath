@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -40,6 +41,7 @@ public final class SeedMath implements ClientModInitializer {
     public void onInitializeClient() {
         book = SeedBook.load();
         DebugScreenEntriesInvoker.register(DEBUG_ENTRY, new SeedDebugEntry());
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "overlay"), new SeedOverlay());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> mc.execute(() -> safely(() -> join(mc))));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
             leave();
@@ -49,12 +51,49 @@ public final class SeedMath implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> safely(() -> onTick(mc)));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             dispatcher.register(ClientCommands.literal("seed").executes(SeedMath::showSeed));
-            dispatcher.register(ClientCommands.literal("seedmath").executes(SeedMath::showSeed));
+            dispatcher.register(ClientCommands.literal("goaway").executes(SeedMath::toggleOverlay));
+            dispatcher.register(ClientCommands.literal("seedmath")
+                .executes(SeedMath::showSeed)
+                .then(ClientCommands.literal("corner").executes(SeedMath::moveOverlay)));
         });
+    }
+
+    private static int toggleOverlay(CommandContext<FabricClientCommandSource> context) {
+        FabricClientCommandSource source = context.getSource();
+        Long world = hashed;
+        if (world == null) {
+            source.sendError(Component.literal("[seedmath] join a world first"));
+            return 0;
+        }
+        boolean hidden = book.toggleHidden(world);
+        source.sendFeedback(prefix().append(Component.literal(hidden
+            ? "overlay hidden for this world, /goaway again to bring it back"
+            : "overlay is back").withStyle(ChatFormatting.GRAY)));
+        return 1;
+    }
+
+    private static int moveOverlay(CommandContext<FabricClientCommandSource> context) {
+        SeedBook.Corner corner = book.moveCorner();
+        context.getSource().sendFeedback(prefix().append(Component.literal("overlay moved to the " + corner.label
+            + ", run it again to keep moving it").withStyle(ChatFormatting.GRAY)));
+        return 1;
     }
 
     private static MutableComponent prefix() {
         return Component.literal("[seedmath] ").withStyle(ChatFormatting.GOLD);
+    }
+
+    public static boolean broken() {
+        return broken;
+    }
+
+    public static boolean overlayVisible() {
+        Long world = hashed;
+        return world != null && !book.isHidden(world);
+    }
+
+    public static SeedBook.Corner corner() {
+        return book.corner();
     }
 
     private static int showSeed(CommandContext<FabricClientCommandSource> context) {
